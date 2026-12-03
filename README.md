@@ -1,6 +1,6 @@
 # MiniHarness — Live Gemini API Demo (`ece-309-projectfinalgeminidemo`)
 
-This repository extends my completed ECE 309 MiniHarness final project (`ece-309-projectfinal`) with a minimal live `GeminiModelClient` (`include/model/gemini_client.h`, `src/model/gemini_client.cpp`) so the C++ agent harness can run real interactive terminal chats and multi-step tool calls against Google's free-tier Gemini API.
+This repository extends the completed ECE 309 MiniHarness final project (`ece-309-projectfinal`) with a minimal live `GeminiModelClient` (`include/model/gemini_client.h`, `src/model/gemini_client.cpp`) so the C++ agent harness can run real interactive terminal chats and multi-step tool calls against Google's free-tier Gemini API.
 
 All core data structures (`Conversation`, `SentinelScanner`, `ToolRegistry`, `Workspace`, `calc_evaluate`, `MinHeap`/`top_k`, `LruCache`, `MemoryIndex`, `select_context`, `PolicyChain` + policies, `DepGraph`, and `SkillIndex`) and all original unit and end-to-end tests remain intact.
 
@@ -44,9 +44,3 @@ Example prompts to try at `you> `:
 - *"Search available skills for CSV reporting and load `csv-report`."* (`list_skills`, `load_skill`)
 - *"Run `git status` using `run_command`."* (triggers `PolicyChain` + terminal `[confirm] Run 'git status'? (y/n)` prompt)
 - Type *"quit"* (or press `Ctrl+D`) to end the session.
-
----
-
-## Original Final Project Overview
-
-This final project for ECE 309 builds upon my previous code for Projects 2 and 3. It implements `MinHeap`, `top_k`, `LruCache`, `MemoryIndex` (BST), and `select_context` for memory and context budgeting; the four command policies and composite `PolicyChain` for simulated command permission checks; and `DepGraph` (DFS and BFS) plus `SkillIndex` (inverted index) for skills.
