@@ -10,7 +10,7 @@
 
 class GeminiModelClient : public ModelClient {
 public:
-    static constexpr const char* kDefaultModel = "gemini-flash-latest";
+    static constexpr const char* kDefaultModel = "gemini-2.5-flash-lite";
 
     explicit GeminiModelClient(std::string api_key,
                                std::string model = kDefaultModel,

@@ -337,12 +337,23 @@ void GeminiModelClient::generate(const Conversation& conv, TokenSink& sink) {
     write_all(req_file.fd, body_json);
     req_file.close_fd();
 
-    const std::string url = api_base_ + "/models/" + model_ + ":streamGenerateContent?alt=sse";
     const std::string data_arg = "@" + req_file.path;
     const std::string curl_cfg = "header = \"x-goog-api-key: " + escape_curl_config_value(api_key_) + "\"\n";
 
-    constexpr int kMaxAttempts = 3;
-    for (int attempt = 1; attempt <= kMaxAttempts; ++attempt) {
+    // Try the configured model first, then fall back to lighter/alternate free-tier
+    // models if an endpoint is temporarily overloaded (503), rate-limited (429), or unavailable (404).
+    std::vector<std::string> candidate_models = {model_};
+    for (const char* fallback : {"gemini-2.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-flash-latest"}) {
+        if (model_ != fallback) {
+            candidate_models.emplace_back(fallback);
+        }
+    }
+
+    int last_code = 0;
+    std::string last_api_msg;
+
+    for (std::size_t m_idx = 0; m_idx < candidate_models.size(); ++m_idx) {
+        const std::string url = api_base_ + "/models/" + candidate_models[m_idx] + ":streamGenerateContent?alt=sse";
         TempFile err_file("/tmp/mh_gemini_err_XXXXXX");
 
         int in_pipe[2] = {-1, -1};
@@ -489,8 +500,11 @@ void GeminiModelClient::generate(const Conversation& conv, TokenSink& sink) {
             int code = 0;
             std::string api_msg;
             if (extract_array_api_error(raw_body, &code, &api_msg)) {
-                if ((code == 429 || code == 503) && !streamed_any && attempt < kMaxAttempts) {
-                    std::this_thread::sleep_for(std::chrono::seconds(2 * attempt));
+                last_code = code;
+                last_api_msg = api_msg;
+                if ((code == 503 || code == 429 || code == 404) && !streamed_any &&
+                    m_idx + 1 < candidate_models.size()) {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(600));
                     continue;
                 }
                 throw std::runtime_error("Gemini API error (" + std::to_string(code) + "): " + api_msg);
@@ -501,4 +515,6 @@ void GeminiModelClient::generate(const Conversation& conv, TokenSink& sink) {
         sink.on_complete();
         return;
     }
+
+    throw std::runtime_error("Gemini API error (" + std::to_string(last_code) + "): " + last_api_msg);
 }

@@ -27,7 +27,7 @@ echo 'GEMINI_API_KEY=your_api_key_here' > .env
 ### 3. Chat & Use Tools Live in the Terminal
 
 ```bash
-# Default Flash model (gemini-flash-latest) with all 12 tools, skills, memory, and command policy
+# Default Flash-Lite model (gemini-2.5-flash-lite, with automatic fallback on 503/429) with all 12 tools
 ./build/miniharness --gemini
 
 # Persist long-term memories and command audit logs across sessions, with a context token budget
